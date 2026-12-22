@@ -4,7 +4,7 @@ Le zikr à plusieurs : un lien, un compteur commun, sans compte.
 
 ```
 pnpm install
-pnpm dev
+pnpm demo
 ```
 
-Sans clés, l’app tourne en mode démo. Mise en ligne : voir `PLAN.md`.
+La démo tourne sur l’émulateur Firebase local (Java requis). Mise en ligne : voir `PLAN.md`.

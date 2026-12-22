@@ -1,0 +1,43 @@
+{
+  "rules": {
+    ".read": false,
+    ".write": false,
+
+    // Un zikr se crée une fois. Ensuite seul son total bouge.
+    "zikrs": {
+      "$id": {
+        ".read": true,
+        ".write": "!data.exists() && newData.exists() && newData.child('total').val() === 0",
+        ".validate": "$id.matches(/^[0-9a-f]{12}$/) && newData.hasChildren(['nom', 'total', 'cree'])",
+        "nom": { ".validate": "newData.isString() && newData.val().length <= 80 && newData.val().matches(/[^ ]/)" },
+        "objectif": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000000 && newData.val() % 1 === 0" },
+        "cree": { ".validate": "newData.val() === now" },
+        "total": {
+          // Le total bouge exactement comme la part du téléphone désigné par « marques ».
+          ".write": "data.exists() && newData.isNumber() && newData.val() !== data.val() && newData.val() - data.val() === newData.parent().parent().parent().child('parts/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id).val()).val() - (root.child('parts/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id).val()).exists() ? root.child('parts/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id).val()).val() : 0)",
+          ".validate": "newData.isNumber()"
+        },
+        "$autre": { ".validate": false }
+      }
+    },
+
+    // La part de chaque téléphone. Son identifiant au hasard sert de mot de passe : il n'est jamais listé.
+    "parts": {
+      "$id": {
+        "$tel": {
+          ".read": true,
+          ".write": "newData.isNumber() && newData.parent().parent().parent().child('marques/' + $id).val() === $tel && root.child('zikrs/' + $id + '/total').exists() && newData.val() !== (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 10000 && newData.parent().parent().parent().child('zikrs/' + $id + '/total').val() - root.child('zikrs/' + $id + '/total').val() === newData.val() - (data.exists() ? data.val() : 0)",
+          ".validate": "$tel.matches(/^[0-9a-f]{32}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        }
+      }
+    },
+
+    // Téléphone concerné par l'écriture en cours. Illisible, sinon il révélerait les identifiants.
+    "marques": {
+      "$id": {
+        ".write": "newData.isString() && root.child('zikrs/' + $id).exists()",
+        ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)"
+      }
+    }
+  }
+}

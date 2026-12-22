@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
-import { ajouterLot, annulerLot, brut, decoder, enAttente, taper } from "@/lib/file";
+import { ajouterLot, annulerLot, brut, decoder, lire, taper } from "@/lib/local";
 import { brinsTisses, cible, nombre } from "@/lib/natte";
 import { noterRecent } from "@/lib/recents";
 import { synchroniser } from "@/lib/synchro";
@@ -10,7 +10,9 @@ import { Feuille } from "./feuille";
 import { Natte } from "./natte";
 import { Partage } from "./partage";
 
-const RYTHME = 3000;
+const RYTHME = 3_000;
+// Après 20 tours sans changement, on ralentit pour ménager le quota gratuit de Firebase.
+const RYTHME_CALME = 10_000;
 
 function ecouter(rappel: () => void) {
   addEventListener("wird", rappel);
@@ -30,7 +32,7 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
   const [taps, setTaps] = useState(0);
   const champ = useRef<HTMLInputElement>(null);
 
-  const attente = enAttente(local);
+  const attente = local.part - local.envoye;
   const total = Math.max(0, (local.total ?? zikr.total) + attente);
   const but = cible(total, objectif);
   const atteint = objectif !== null && total >= objectif;
@@ -43,17 +45,20 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
   useEffect(() => {
     let minuteur: ReturnType<typeof setTimeout>;
     let actif = true;
+    let calmes = 0;
     async function tour() {
       clearTimeout(minuteur);
+      const avant = lire(id).total;
       try {
         await synchroniser(id);
+        calmes = lire(id).total === avant ? calmes + 1 : 0;
         if (actif) setCoupe(false);
       } catch {
-        // Rien n'est perdu : la file reste sur le téléphone, on réessaie au tour suivant.
+        // Rien n'est perdu : la part reste sur le téléphone, on réessaie au tour suivant.
         if (actif) setCoupe(true);
       }
       clearTimeout(minuteur);
-      if (actif && !document.hidden) minuteur = setTimeout(tour, RYTHME);
+      if (actif && !document.hidden) minuteur = setTimeout(tour, calmes < 20 ? RYTHME : RYTHME_CALME);
     }
     function visibilite() {
       if (!document.hidden) return void tour();
@@ -147,12 +152,12 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
           <p role="status">
             {coupe &&
               (attente > 0
-                ? `Pas de réseau. ${nombre(attente)} gardés ici, envoyés au retour.`
-                : "Pas de réseau. Vous pouvez continuer à compter.")}
+                ? `Connexion perdue. ${nombre(attente)} gardés ici, envoyés au retour.`
+                : "Connexion perdue. Vous pouvez continuer à compter.")}
           </p>
           {local.dernierLot && (
             <button type="button" onClick={() => annulerLot(id)} className="min-h-11 shrink-0 font-semibold text-paille underline underline-offset-4">
-              Annuler +{nombre(local.dernierLot.n)}
+              Annuler +{nombre(local.dernierLot)}
             </button>
           )}
         </div>

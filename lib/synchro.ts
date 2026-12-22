@@ -1,7 +1,8 @@
-import { appeler, ErreurApi } from "./api";
-import { noterTotal, prendre, retirer } from "./file";
+import { ecrirePart, lirePart, lireZikr, Refus } from "./base";
+import { lire, modifier } from "./local";
+import { AJOUT_MAX } from "./types";
 
-/** Envoie ce qui attend, sinon relit le total. Un seul onglet à la fois. */
+/** Envoie ce qui attend, puis relit le total. Un seul onglet à la fois. */
 export async function synchroniser(zikr: string, keepalive = false): Promise<void> {
   if (!navigator.locks) return envoyer(zikr, keepalive);
   await navigator.locks.request(`wird-${zikr}`, { ifAvailable: true }, async (verrou) => {
@@ -9,24 +10,25 @@ export async function synchroniser(zikr: string, keepalive = false): Promise<voi
   });
 }
 
-async function envoyer(zikr: string, keepalive: boolean) {
-  let envoye = false;
-  for (let op = prendre(zikr); op; op = prendre(zikr)) {
+export async function envoyer(zikr: string, keepalive = false): Promise<void> {
+  const { tel, part, envoye } = lire(zikr);
+  let acquis = envoye;
+  while (acquis !== part) {
+    const apres = Math.min(part, acquis + AJOUT_MAX);
     try {
-      const z =
-        op.type === "ajout"
-          ? await appeler("wird_ajouter", { p_id: zikr, p_ajout: op.id, p_n: op.n }, { keepalive })
-          : await appeler("wird_annuler", { p_id: zikr, p_ajout: op.id }, { keepalive });
-      retirer(zikr, op, z?.total);
-      envoye = true;
+      await ecrirePart(zikr, tel, acquis, apres, keepalive);
+      acquis = apres;
     } catch (e) {
-      if (!(e instanceof ErreurApi && e.definitive)) throw e;
-      // Refus définitif : on l'écarte, sinon il bloquerait tous les suivants.
-      console.error("Paquet refusé", op, e);
-      retirer(zikr, op);
+      if (!(e instanceof Refus)) throw e;
+      // Souvent un envoi déjà enregistré dont la réponse s'est perdue : Firebase fait foi.
+      const enregistre = await lirePart(zikr, tel);
+      if (enregistre === acquis) throw e;
+      acquis = enregistre;
     }
   }
-  if (envoye) return;
-  const z = await appeler("wird_lire", { p_id: zikr }, { keepalive });
-  if (z) noterTotal(zikr, z.total);
+  const z = await lireZikr(zikr);
+  // Part enregistrée et total changent d'un coup : l'affichage ne saute pas.
+  if (z && (z.total !== lire(zikr).total || acquis !== envoye)) {
+    modifier(zikr, { envoye: acquis, total: z.total });
+  }
 }

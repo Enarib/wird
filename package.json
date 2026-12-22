@@ -8,17 +8,17 @@
     "start": "next start",
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run",
-    "e2e": "playwright test"
+    "test": "firebase emulators:exec --only database --project demo-wird 'vitest run'",
+    "e2e": "playwright test",
+    "emulateur": "firebase emulators:start --only database --project demo-wird",
+    "demo": "firebase emulators:exec --only database --project demo-wird 'next dev'"
   },
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "server-only": "^0.0.1"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
-    "@electric-sql/pglite": "^0.6.4",
     "@playwright/test": "^1.66.1",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^24.19.5",

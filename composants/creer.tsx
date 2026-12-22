@@ -1,7 +1,7 @@
 "use client";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { appeler } from "@/lib/api";
+import { creer as creerZikr } from "@/lib/base";
 import { nombre } from "@/lib/natte";
 import { NOM_MAX, OBJECTIF_MAX } from "@/lib/types";
 
@@ -20,9 +20,7 @@ export function Creer() {
     if (but !== null && (but < 1 || but > OBJECTIF_MAX)) return setEtat("objectif");
     setEtat("envoi");
     try {
-      const z = await appeler("wird_creer", { p_nom: nom.trim(), p_objectif: but });
-      if (!z) throw new Error("Zikr non créé");
-      router.push(`/z/${z.id}?nouveau`);
+      router.push(`/z/${await creerZikr(nom.trim(), but)}?nouveau`);
     } catch (err) {
       console.error(err);
       setEtat("reseau");

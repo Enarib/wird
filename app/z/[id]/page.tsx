@@ -1,10 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
+import { cache } from "react";
 import { Compteur } from "@/composants/compteur";
-import { lireZikr } from "@/lib/lire-serveur";
+import { lireZikr as lireBase } from "@/lib/base";
 import { nombre } from "@/lib/natte";
 
 export const dynamic = "force-dynamic";
+
+const lireZikr = cache(lireBase);
 
 type Props = {
   params: Promise<{ id: string }>;

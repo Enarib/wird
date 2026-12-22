@@ -1,16 +1,26 @@
 import { defineConfig, devices } from "@playwright/test";
 
-// Port à part et sans clés : les tests n'écrivent jamais dans la vraie base.
+// Build de production et émulateur Firebase : les tests n'écrivent jamais dans la vraie base.
 export default defineConfig({
   testDir: "e2e",
   timeout: 45_000,
   fullyParallel: true,
   workers: 3,
-  globalSetup: "./e2e/prechauffe.ts",
   use: { baseURL: "http://localhost:3210", ...devices["Pixel 7"], channel: "chrome" },
-  webServer: {
-    command: "pnpm dev --port 3210",
-    url: "http://localhost:3210",
-    env: { NEXT_PUBLIC_SUPABASE_URL: "", NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY: "" },
-  },
+  webServer: [
+    {
+      command: "exec firebase emulators:start --only database --project demo-wird",
+      port: 9000,
+      reuseExistingServer: true,
+      // Sans arrêt propre, l'émulateur Java survit et bloque le port.
+      gracefulShutdown: { signal: "SIGINT", timeout: 10_000 },
+    },
+    {
+      command: "next build && next start --port 3210",
+      url: "http://localhost:3210",
+      env: {
+        NEXT_PUBLIC_FIREBASE_DATABASE_URL: "http://127.0.0.1:9000?ns=demo-wird-default-rtdb",
+      },
+    },
+  ],
 });

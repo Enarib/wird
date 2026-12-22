@@ -1,19 +1,21 @@
 # PLAN
 
 ## Fait
-- [x] Base : 2 tables fermées, 4 fonctions SQL, testées sur un vrai Postgres
+- [x] Base : Firebase Realtime Database, règles testées sur l'émulateur officiel
 - [x] Créer, partager, compter, lots, annuler le dernier lot, ma part, hors réseau
 - [x] Aperçu WhatsApp, zikr récents sur le téléphone
-- [x] Tests : unitaires, SQL, parcours à 2 téléphones
+- [x] Tests : règles et logique, parcours à 2 téléphones
 
 ## Mise en ligne
-- [ ] Supabase : créer le projet, puis `supabase login`, `supabase link --project-ref <ref>`, `supabase db push`
+- [ ] Firebase : créer le projet (plan Spark), puis Realtime Database en mode verrouillé
+- [ ] Règles : `firebase login`, puis `firebase deploy --only database --project <id>`
 - [ ] Vercel : importer le dépôt, renseigner les variables de `.env.example`
 - [ ] Vérifier sur 2 vrais téléphones (Android et iPhone)
 
 ## Limites connues
-- Sans compte, toute personne qui a le lien peut ajouter un faux nombre (10 000 maximum par ajout).
+- Sans compte, toute personne qui a le lien peut ajouter un faux nombre (10 000 maximum par envoi).
 - Pas de limite sur le nombre de zikr créés.
+- Plan gratuit : 360 Mo téléchargés par jour, 1 Go stocké.
 - iPhone : pas de vibration dans le navigateur.
 
 ## Plus tard, si besoin

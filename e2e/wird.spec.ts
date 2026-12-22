@@ -38,7 +38,7 @@ test("les taps faits sans réseau sont gardés puis envoyés une seule fois", as
   const url = await creer(page, "1000");
   await page.context().setOffline(true);
   for (let i = 0; i < 5; i++) await natte(page).tap();
-  await expect(page.getByText(/Pas de réseau\. 5 gardés/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Connexion perdue\. 5 gardés/)).toBeVisible({ timeout: 10_000 });
   await page.context().setOffline(false);
   await page.reload();
   await expect(total(page)).toHaveText("5");
@@ -49,7 +49,8 @@ test("les taps faits sans réseau sont gardés puis envoyés une seule fois", as
 test("réponse perdue : le paquet renvoyé n'est pas compté deux fois", async ({ page, browser }) => {
   const url = await creer(page, "1000");
   let perdues = 0;
-  await page.route("**/api/demo/wird_ajouter", async (route) => {
+  await page.route(/9000\/\.json/, async (route) => {
+    if (route.request().method() !== "PATCH") return route.continue();
     if (perdues++ > 0) return route.continue();
     await route.fetch();
     await route.abort();
