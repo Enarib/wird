@@ -10,8 +10,8 @@ export function Recents() {
   if (!liste.length) return null;
   return (
     <section className="mt-12">
-      <h2 className="font-titre text-xl font-bold">Vos zikr sur ce téléphone</h2>
-      <ul className="mt-2 divide-y divide-voile">
+      <h2 className="text-xl font-bold">Vos zikr sur ce téléphone</h2>
+      <ul className="mt-2 divide-y divide-menthe">
         {liste.map((r) => (
           <li key={r.id}>
             <Link href={`/z/${r.id}`} dir="auto" className="flex min-h-14 items-center text-lg font-semibold break-words">

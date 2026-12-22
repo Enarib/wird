@@ -1,6 +1,6 @@
 "use client";
 import { useState, useSyncExternalStore } from "react";
-import { nombre } from "@/lib/natte";
+import { nombre } from "@/lib/nombre";
 import type { Zikr } from "@/lib/types";
 
 const fixe = () => () => {};
@@ -23,19 +23,19 @@ export function Partage({ zikr }: { zikr: Zikr }) {
 
   return (
     <div className="grid gap-3">
-      <p className="mb-2 text-brume">Toute personne qui a ce lien peut compter avec vous.</p>
+      <p className="mb-2 text-gris">Toute personne qui a ce lien peut compter avec vous.</p>
       <a
         href={`https://wa.me/?text=${encodeURIComponent(message)}`}
         target="_blank"
         rel="noreferrer"
-        className="grid min-h-14 place-items-center rounded-full bg-safran px-6 text-lg font-bold text-nuit"
+        className="grid min-h-14 place-items-center rounded-full bg-vert px-6 text-lg font-bold text-blanc"
       >
         Envoyer sur WhatsApp
       </a>
-      <button type="button" onClick={copier} className="min-h-14 rounded-full bg-voile px-6 text-lg font-bold">
+      <button type="button" onClick={copier} className="min-h-14 rounded-full bg-menthe px-6 text-lg font-bold">
         {copie === "oui" ? "Lien copié" : "Copier le lien"}
       </button>
-      <p role="status" className="text-center text-sm break-all text-brume select-all">
+      <p role="status" className="text-center text-sm break-all text-gris select-all">
         {copie === "echec" && "Copie impossible. Sélectionnez le lien : "}
         {lien}
       </p>

@@ -3,40 +3,30 @@
 /* Source : DESIGN.md */
 @theme {
   --color-*: initial;
-  --color-indigo: #1f2a5a;
-  --color-nuit: #151d42;
-  --color-voile: #33407a;
-  --color-paille: #f1e6c3;
-  --color-brume: #bcc4e4;
-  --color-safran: #e8a317;
-  --color-brique: #d2492f;
-  --color-alerte: #ffb4a2;
+  --color-blanc: #ffffff;
+  --color-pale: #f0f8f3;
+  --color-menthe: #d3ebdd;
+  --color-vert: #0b7a4b;
+  --color-encre: #0c2e20;
+  --color-gris: #4a6357;
+  --color-bord: #6f9a85;
+  --color-alerte: #b3261e;
   --font-sans: var(--font-manrope), sans-serif;
-  --font-titre: var(--font-bricolage), sans-serif;
 }
 
 html {
-  background: var(--color-indigo);
-  color: var(--color-paille);
-  color-scheme: dark;
+  background: var(--color-blanc);
+  color: var(--color-encre);
+  color-scheme: light;
   -webkit-tap-highlight-color: transparent;
 }
 
 :focus-visible {
-  outline: 3px solid var(--color-paille);
+  outline: 3px solid var(--color-encre);
   outline-offset: 3px;
 }
 
 button { cursor: pointer; }
 button:disabled { cursor: progress; opacity: 0.6; }
 
-dialog::backdrop { background: rgb(10 14 35 / 0.7); }
-
-@keyframes brin {
-  from { fill: #fff; }
-}
-.brin-neuf { animation: brin 260ms ease-out; }
-
-@media (prefers-reduced-motion: reduce) {
-  .brin-neuf { animation: none; }
-}
+dialog::backdrop { background: rgb(12 46 32 / 0.5); }

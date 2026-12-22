@@ -2,7 +2,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { creer as creerZikr } from "@/lib/base";
-import { nombre } from "@/lib/natte";
+import { nombre } from "@/lib/nombre";
 import { NOM_MAX, OBJECTIF_MAX } from "@/lib/types";
 
 const EXEMPLES = ["Astaghfirullah", "La ilaha illa Allah", "Salatoul Fatiha", "Alhamdoulillah"];
@@ -27,7 +27,7 @@ export function Creer() {
     }
   }
 
-  const champ = "mt-2 min-h-14 w-full rounded-2xl bg-nuit px-4 text-xl font-semibold placeholder:font-normal placeholder:text-brume";
+  const champ = "mt-2 min-h-14 w-full rounded-2xl border border-bord bg-blanc px-4 text-xl font-semibold placeholder:font-normal placeholder:text-gris";
 
   return (
     <form onSubmit={creer} noValidate className="grid gap-6">
@@ -43,7 +43,7 @@ export function Creer() {
             <button
               key={x} type="button" aria-pressed={nom === x}
               onClick={() => { setNom(x); setEtat("pret"); }}
-              className="min-h-11 rounded-full bg-voile px-4 font-semibold aria-pressed:bg-paille aria-pressed:text-nuit"
+              className="min-h-11 rounded-full bg-menthe px-4 font-semibold aria-pressed:bg-vert aria-pressed:text-blanc"
             >
               {x}
             </button>
@@ -52,7 +52,7 @@ export function Creer() {
       </div>
       <div>
         <label htmlFor="objectif" className="text-lg font-bold">
-          Objectif à atteindre ensemble <span className="font-normal text-brume">(facultatif)</span>
+          Objectif à atteindre ensemble <span className="font-normal text-gris">(facultatif)</span>
         </label>
         <input
           id="objectif" inputMode="numeric" autoComplete="off" placeholder="100 000"
@@ -67,7 +67,7 @@ export function Creer() {
           {etat === "objectif" && `L'objectif doit être entre 1 et ${nombre(OBJECTIF_MAX)}.`}
           {etat === "reseau" && "Le zikr n'a pas été créé. Vérifiez votre connexion, puis réessayez."}
         </p>
-        <button disabled={etat === "envoi"} className="min-h-16 w-full rounded-full bg-safran px-6 text-xl font-bold text-nuit">
+        <button disabled={etat === "envoi"} className="min-h-16 w-full rounded-full bg-vert px-6 text-xl font-bold text-blanc">
           {etat === "envoi" ? "Création…" : "Créer et partager le lien"}
         </button>
       </div>

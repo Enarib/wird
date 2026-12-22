@@ -17,12 +17,12 @@ export function Feuille({ titre, ouverte, fermer, children }: Props) {
       aria-labelledby={id}
       onClose={fermer}
       onClick={(e) => e.target === e.currentTarget && fermer()}
-      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-3xl bg-nuit text-paille sm:mb-auto sm:rounded-3xl"
+      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-3xl bg-blanc text-encre sm:mb-auto sm:rounded-3xl"
     >
       <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="mb-5 flex items-center justify-between gap-4">
-          <h2 id={id} className="font-titre text-2xl font-bold">{titre}</h2>
-          <button type="button" onClick={fermer} className="-mr-3 min-h-12 px-3 font-semibold text-brume">
+          <h2 id={id} className="text-2xl font-bold">{titre}</h2>
+          <button type="button" onClick={fermer} className="-mr-3 min-h-12 px-3 font-semibold text-gris">
             Fermer
           </button>
         </div>

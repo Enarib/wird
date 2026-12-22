@@ -1,7 +1,7 @@
 import { expect, test, type Browser, type Page } from "@playwright/test";
 
 const total = (p: Page) => p.getByTestId("total");
-const natte = (p: Page) => p.getByRole("button", { name: /Compter 1/ });
+const cercle = (p: Page) => p.getByRole("button", { name: /Compter 1/ });
 
 async function creer(page: Page, objectif: string) {
   await page.goto("/");
@@ -21,7 +21,7 @@ const autreTelephone = async (browser: Browser, url: string) => {
 test("2 téléphones alimentent le même compteur jusqu'à l'objectif", async ({ page, browser }) => {
   const url = await creer(page, "150");
   const b = await autreTelephone(browser, url);
-  for (let i = 0; i < 7; i++) await natte(page).tap();
+  for (let i = 0; i < 7; i++) await cercle(page).tap();
   await b.getByRole("button", { name: "+100" }).click();
   for (const p of [page, b]) await expect(total(p)).toHaveText("107", { timeout: 10_000 });
   await expect(page.getByText("Ma part : 7")).toBeVisible();
@@ -29,7 +29,7 @@ test("2 téléphones alimentent le même compteur jusqu'à l'objectif", async ({
   await b.getByRole("button", { name: "Autre nombre" }).click();
   await b.getByLabel(/Combien/).fill("50");
   await b.getByRole("button", { name: "Ajouter au total" }).click();
-  await expect(page.getByText(/150 atteint/)).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByText(/Objectif atteint/)).toBeVisible({ timeout: 10_000 });
   await b.getByRole("button", { name: "Annuler +50" }).click();
   for (const p of [page, b]) await expect(total(p)).toHaveText("107", { timeout: 10_000 });
 });
@@ -37,7 +37,7 @@ test("2 téléphones alimentent le même compteur jusqu'à l'objectif", async ({
 test("les taps faits sans réseau sont gardés puis envoyés une seule fois", async ({ page, browser }) => {
   const url = await creer(page, "1000");
   await page.context().setOffline(true);
-  for (let i = 0; i < 5; i++) await natte(page).tap();
+  for (let i = 0; i < 5; i++) await cercle(page).tap();
   await expect(page.getByText(/Connexion perdue\. 5 gardés/)).toBeVisible({ timeout: 10_000 });
   await page.context().setOffline(false);
   await page.reload();
@@ -90,7 +90,9 @@ test("captures", async ({ page }) => {
   await page.waitForTimeout(500);
   await page.screenshot({ path: "test-results/2-compter.png" });
   await page.setViewportSize({ width: 320, height: 568 });
-  await page.screenshot({ path: "test-results/4-petit.png", fullPage: true });
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "test-results/4-petit.png" });
+  await expect(page.getByRole("button", { name: "Autre nombre" })).toBeInViewport({ ratio: 1 });
   await page.setViewportSize({ width: 412, height: 839 });
   await page.getByRole("button", { name: "Partager" }).click();
   await page.screenshot({ path: "test-results/3-partage.png" });

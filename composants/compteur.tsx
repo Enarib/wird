@@ -2,12 +2,12 @@
 import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ajouterLot, annulerLot, brut, decoder, lire, taper } from "@/lib/local";
-import { brinsTisses, cible, nombre } from "@/lib/natte";
+import { cible, nombre } from "@/lib/nombre";
 import { noterRecent } from "@/lib/recents";
 import { synchroniser } from "@/lib/synchro";
 import { AJOUT_MAX, type Zikr } from "@/lib/types";
+import { Cercle } from "./cercle";
 import { Feuille } from "./feuille";
-import { Natte } from "./natte";
 import { Partage } from "./partage";
 
 const RYTHME = 3_000;
@@ -29,7 +29,6 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
   const local = useMemo(() => decoder(memoire), [memoire]);
   const [coupe, setCoupe] = useState(false);
   const [feuille, setFeuille] = useState<"partage" | "nombre" | null>(nouveau ? "partage" : null);
-  const [taps, setTaps] = useState(0);
   const champ = useRef<HTMLInputElement>(null);
 
   const attente = local.part - local.envoye;
@@ -78,77 +77,56 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
 
   const compter = useCallback(() => {
     taper(id);
-    setTaps((t) => t + 1);
     navigator.vibrate?.(12);
   }, [id]);
 
   function lot(n: number) {
     ajouterLot(id, n);
-    setTaps((t) => t + 1);
     navigator.vibrate?.([12, 40, 12]);
   }
 
-  const chiffres = nombre(total);
-
   return (
-    <main className="mx-auto flex min-h-dvh max-w-lg flex-col pb-[env(safe-area-inset-bottom)]">
-      <header className="flex items-center justify-between px-5 pt-3">
-        <Link href="/" className="grid min-h-12 place-items-center font-titre text-lg font-bold text-brume">
+    <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
+      <header className="flex items-center justify-between pt-3">
+        <Link href="/" className="grid min-h-12 place-items-center text-lg font-extrabold text-vert">
           Wird
         </Link>
-        <button type="button" onClick={() => setFeuille("partage")} className="min-h-11 rounded-full bg-safran px-5 font-bold text-nuit">
+        <button type="button" onClick={() => setFeuille("partage")} className="min-h-11 rounded-full bg-vert px-5 font-bold text-blanc">
           Partager
         </button>
       </header>
 
-      <section className="@container px-5 pt-3 pb-4">
-        <h1 dir="auto" className="font-titre text-2xl leading-tight font-semibold break-words">{nom}</h1>
-        <p
-          data-testid="total"
-          className="font-titre leading-none font-extrabold whitespace-nowrap tabular-nums"
-          style={{ fontSize: `min(6.5rem, ${165 / chiffres.length}cqw)` }}
-        >
-          {chiffres}
-        </p>
-        <p className="mt-2 text-brume">
-          {atteint ? (
-            <strong className="text-safran">
-              Objectif de {nombre(objectif)} atteint, alhamdoulillah. Vous pouvez continuer.
-            </strong>
-          ) : objectif ? (
-            <>sur {nombre(objectif)}, encore {nombre(objectif - total)}</>
-          ) : (
-            <>Prochain palier : {nombre(but)}</>
+      <div className="flex flex-1 flex-col items-center justify-center gap-6 py-6 text-center">
+        <h1 dir="auto" className="max-w-full text-3xl leading-tight font-extrabold text-balance break-words">{nom}</h1>
+        <Cercle
+          nom={nom}
+          total={total}
+          but={but}
+          legende={objectif ? `sur ${nombre(objectif)}` : `palier : ${nombre(but)}`}
+          compter={compter}
+        />
+        <div>
+          <p className="text-lg font-bold">
+            {local.part === 0 ? "Touchez le cercle pour compter" : `Ma part : ${nombre(local.part)}`}
+          </p>
+          {atteint && (
+            <p className="mt-1 font-semibold text-vert">Objectif atteint, alhamdoulillah. Vous pouvez continuer.</p>
           )}
-        </p>
-      </section>
+        </div>
+      </div>
 
-      <button
-        type="button"
-        aria-label={`Compter 1 pour ${nom}`}
-        onPointerDown={(e) => e.button === 0 && compter()}
-        onClick={(e) => e.detail === 0 && compter()}
-        onContextMenu={(e) => e.preventDefault()}
-        className="relative min-h-60 flex-1 touch-manipulation overflow-hidden bg-nuit select-none -outline-offset-4"
-      >
-        <Natte tisses={brinsTisses(total, but)} pulsation={taps} />
-        <span className="absolute inset-x-0 bottom-5 mx-auto w-fit rounded-full bg-nuit px-5 py-2.5 font-semibold">
-          {local.part === 0 ? "Touchez la natte pour compter" : `Ma part : ${nombre(local.part)}`}
-        </span>
-      </button>
-
-      <section className="px-5 pt-4 pb-4" aria-label="Ajouter plusieurs">
+      <section aria-label="Ajouter plusieurs">
         <div className="grid grid-cols-[1fr_1fr_1.6fr] gap-2">
           {[33, 100].map((n) => (
-            <button key={n} type="button" onClick={() => lot(n)} className="min-h-14 rounded-2xl bg-voile text-xl font-bold">
+            <button key={n} type="button" onClick={() => lot(n)} className="min-h-14 rounded-2xl bg-menthe text-xl font-bold">
               +{n}
             </button>
           ))}
-          <button type="button" onClick={() => setFeuille("nombre")} className="min-h-14 rounded-2xl bg-voile font-bold">
+          <button type="button" onClick={() => setFeuille("nombre")} className="min-h-14 rounded-2xl bg-menthe font-bold">
             Autre nombre
           </button>
         </div>
-        <div className="mt-2 flex min-h-11 items-center justify-between gap-3 text-sm text-brume">
+        <div className="mt-2 flex min-h-11 items-center justify-between gap-3 text-sm text-gris">
           <p role="status">
             {coupe &&
               (attente > 0
@@ -156,7 +134,7 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
                 : "Connexion perdue. Vous pouvez continuer à compter.")}
           </p>
           {local.dernierLot && (
-            <button type="button" onClick={() => annulerLot(id)} className="min-h-11 shrink-0 font-semibold text-paille underline underline-offset-4">
+            <button type="button" onClick={() => annulerLot(id)} className="min-h-11 shrink-0 font-semibold text-encre underline underline-offset-4">
               Annuler +{nombre(local.dernierLot)}
             </button>
           )}
@@ -175,7 +153,7 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
             setFeuille(null);
           }}
         >
-          <label htmlFor="nombre" className="text-brume">
+          <label htmlFor="nombre" className="text-gris">
             Combien en avez-vous fait ? {nombre(AJOUT_MAX)} au maximum.
           </label>
           <input
@@ -187,9 +165,9 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
             max={AJOUT_MAX}
             step={1}
             required
-            className="mt-3 min-h-14 w-full rounded-2xl bg-indigo px-4 text-2xl font-bold"
+            className="mt-3 min-h-14 w-full rounded-2xl border border-bord bg-blanc px-4 text-2xl font-bold"
           />
-          <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-safran text-lg font-bold text-nuit">
+          <button type="submit" className="mt-3 min-h-14 w-full rounded-full bg-vert text-lg font-bold text-blanc">
             Ajouter au total
           </button>
         </form>

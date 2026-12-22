@@ -2,7 +2,7 @@ import { beforeEach, expect, test, vi } from "vitest";
 import { creer, ecrirePart, lirePart, lireZikr, Refus } from "../lib/base";
 import { hexa } from "../lib/hasard";
 import { ajouterLot, annulerLot, lire, modifier, taper } from "../lib/local";
-import { BRINS, brinsTisses, cible } from "../lib/natte";
+import { avancement, cible } from "../lib/nombre";
 import { envoyer } from "../lib/synchro";
 
 // Contre l'émulateur officiel, avec les vraies règles de database.rules.json.
@@ -97,10 +97,11 @@ test("rien n'est listable", async () => {
   }
 });
 
-test("la natte n'est pleine qu'à l'objectif", () => {
-  expect(brinsTisses(0, 100_000)).toBe(0);
-  expect(brinsTisses(1, 100_000)).toBe(1);
-  expect(brinsTisses(99_999, 100_000)).toBe(BRINS - 1);
-  expect(brinsTisses(100_000, 100_000)).toBe(BRINS);
+test("le cercle n'est plein qu'à l'objectif", () => {
+  expect(avancement(0, 100_000)).toBe(0);
+  expect(avancement(1, 100_000)).toBeGreaterThan(0);
+  expect(avancement(50_000, 100_000)).toBe(0.5);
+  expect(avancement(99_999, 100_000)).toBeLessThan(1);
+  expect(avancement(150_000, 100_000)).toBe(1);
   expect([cible(0, null), cible(100, null), cible(5, 33)]).toEqual([100, 1000, 33]);
 });

@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Compteur } from "@/composants/compteur";
 import { lireZikr as lireBase } from "@/lib/base";
-import { nombre } from "@/lib/natte";
+import { nombre } from "@/lib/nombre";
 
 export const dynamic = "force-dynamic";
 
