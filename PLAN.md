@@ -7,8 +7,8 @@
 - [x] Tests : règles et logique, parcours à 2 téléphones
 
 ## Mise en ligne
-- [ ] Firebase : créer le projet (plan Spark), puis Realtime Database en mode verrouillé
-- [ ] Règles : `firebase login`, puis `firebase deploy --only database --project <id>`
+- [x] Firebase : projet `wird-collectif` (plan Spark), base en us-central1
+- [x] Règles déployées et testées sur la vraie base (`firebase deploy --only database`)
 - [ ] Vercel : importer le dépôt, renseigner les variables de `.env.example`
 - [ ] Vérifier sur 2 vrais téléphones (Android et iPhone)
 
