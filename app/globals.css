@@ -1,26 +1,42 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Source : DESIGN.md */
+@theme {
+  --color-*: initial;
+  --color-indigo: #1f2a5a;
+  --color-nuit: #151d42;
+  --color-voile: #33407a;
+  --color-paille: #f1e6c3;
+  --color-brume: #bcc4e4;
+  --color-safran: #e8a317;
+  --color-brique: #d2492f;
+  --color-alerte: #ffb4a2;
+  --font-sans: var(--font-manrope), sans-serif;
+  --font-titre: var(--font-bricolage), sans-serif;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+html {
+  background: var(--color-indigo);
+  color: var(--color-paille);
+  color-scheme: dark;
+  -webkit-tap-highlight-color: transparent;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+:focus-visible {
+  outline: 3px solid var(--color-paille);
+  outline-offset: 3px;
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+button { cursor: pointer; }
+button:disabled { cursor: progress; opacity: 0.6; }
+
+dialog::backdrop { background: rgb(10 14 35 / 0.7); }
+
+@keyframes brin {
+  from { fill: #fff; }
+}
+.brin-neuf { animation: brin 260ms ease-out; }
+
+@media (prefers-reduced-motion: reduce) {
+  .brin-neuf { animation: none; }
 }

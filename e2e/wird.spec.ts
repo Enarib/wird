@@ -1,0 +1,96 @@
+import { expect, test, type Browser, type Page } from "@playwright/test";
+
+const total = (p: Page) => p.getByTestId("total");
+const natte = (p: Page) => p.getByRole("button", { name: /Compter 1/ });
+
+async function creer(page: Page, objectif: string) {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Astaghfirullah" }).click();
+  await page.getByLabel(/Objectif/).fill(objectif);
+  await page.getByRole("button", { name: "Créer et partager" }).click();
+  await expect(page.getByRole("link", { name: "Envoyer sur WhatsApp" })).toHaveAttribute("href", /z%2F[0-9a-f]{12}$/);
+  await page.getByRole("button", { name: "Fermer" }).click();
+  return page.url();
+}
+const autreTelephone = async (browser: Browser, url: string) => {
+  const page = await (await browser.newContext()).newPage();
+  await page.goto(url);
+  return page;
+};
+
+test("2 téléphones alimentent le même compteur jusqu'à l'objectif", async ({ page, browser }) => {
+  const url = await creer(page, "150");
+  const b = await autreTelephone(browser, url);
+  for (let i = 0; i < 7; i++) await natte(page).tap();
+  await b.getByRole("button", { name: "+100" }).click();
+  for (const p of [page, b]) await expect(total(p)).toHaveText("107", { timeout: 10_000 });
+  await expect(page.getByText("Ma part : 7")).toBeVisible();
+
+  await b.getByRole("button", { name: "Autre nombre" }).click();
+  await b.getByLabel(/Combien/).fill("50");
+  await b.getByRole("button", { name: "Ajouter au total" }).click();
+  await expect(page.getByText(/150 atteint/)).toBeVisible({ timeout: 10_000 });
+  await b.getByRole("button", { name: "Annuler +50" }).click();
+  for (const p of [page, b]) await expect(total(p)).toHaveText("107", { timeout: 10_000 });
+});
+
+test("les taps faits sans réseau sont gardés puis envoyés une seule fois", async ({ page, browser }) => {
+  const url = await creer(page, "1000");
+  await page.context().setOffline(true);
+  for (let i = 0; i < 5; i++) await natte(page).tap();
+  await expect(page.getByText(/Pas de réseau\. 5 gardés/)).toBeVisible({ timeout: 10_000 });
+  await page.context().setOffline(false);
+  await page.reload();
+  await expect(total(page)).toHaveText("5");
+  const b = await autreTelephone(browser, url);
+  await expect(total(b)).toHaveText("5", { timeout: 10_000 });
+});
+
+test("réponse perdue : le paquet renvoyé n'est pas compté deux fois", async ({ page, browser }) => {
+  const url = await creer(page, "1000");
+  let perdues = 0;
+  await page.route("**/api/demo/wird_ajouter", async (route) => {
+    if (perdues++ > 0) return route.continue();
+    await route.fetch();
+    await route.abort();
+  });
+  await page.getByRole("button", { name: "+33" }).click();
+  await expect.poll(() => perdues, { timeout: 15_000 }).toBeGreaterThan(1);
+  const b = await autreTelephone(browser, url);
+  await expect(total(b)).toHaveText("33");
+  await expect(total(page)).toHaveText("33");
+});
+
+test("lien inconnu et formulaire vide", async ({ page }) => {
+  expect((await page.goto("/z/000000000000"))?.status()).toBe(404);
+  await page.goto("/");
+  await page.getByRole("button", { name: "Créer et partager" }).click();
+  await expect(page.getByText("Écrivez le nom du zikr")).toBeVisible();
+});
+
+test("l'aperçu WhatsApp porte le nom du zikr et une image", async ({ page, request }) => {
+  const html = await (await request.get(await creer(page, "1000"))).text();
+  expect(html).toContain('property="og:title" content="Astaghfirullah, à plusieurs"');
+  const image = html.match(/property="og:image" content="[^"]*?(\/opengraph-image[^"]*)"/)?.[1];
+  expect((await request.get(image!)).headers()["content-type"]).toBe("image/png");
+});
+
+test("captures", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForTimeout(400);
+  await page.screenshot({ path: "test-results/1-accueil.png" });
+  await creer(page, "100000");
+  await page.getByRole("button", { name: "Autre nombre" }).click();
+  for (let i = 0; i < 6; i++) {
+    if (i) await page.getByRole("button", { name: "Autre nombre" }).click();
+    await page.getByLabel(/Combien/).fill("9850");
+    await page.getByRole("button", { name: "Ajouter au total" }).click();
+  }
+  await page.waitForTimeout(500);
+  await page.screenshot({ path: "test-results/2-compter.png" });
+  await page.setViewportSize({ width: 320, height: 568 });
+  await page.screenshot({ path: "test-results/4-petit.png", fullPage: true });
+  await page.setViewportSize({ width: 412, height: 839 });
+  await page.getByRole("button", { name: "Partager" }).click();
+  await page.screenshot({ path: "test-results/3-partage.png" });
+});
