@@ -20,6 +20,8 @@ Compteur de zikr collectif sans compte : on crée, on partage le lien, tout le m
 - Rester sur le plan gratuit Spark : ni Cloud Functions, ni Firestore (50 000 lectures/jour).
 - Pas de SDK Firebase : l'API REST suffit (`lib/base.ts`) et ne compte pas dans les 100 connexions simultanées. Le client synchronise toutes les 3 s, puis 10 s quand rien ne bouge.
 - Un tap va d'abord dans `localStorage` (`lib/local.ts`), puis `lib/synchro.ts` envoie la part du téléphone.
-- `parts/<zikr>/<tel>`, `zikrs/<zikr>/total` et `marques/<zikr>` s'écrivent toujours ensemble : les règles refusent un total qui ne bouge pas comme la part. Un envoi répété est donc refusé, pas recompté.
+- Pas de Firebase Auth : 100 nouveaux comptes par heure et par IP, trop peu pour un groupe sur le même Wi-Fi. Chaque téléphone a un `pub` visible et une `cle` secrète par zikr.
+- `participants/<zikr>/<pub>/n`, `zikrs/<zikr>/total` et `marques/<zikr>` (la preuve) s'écrivent toujours ensemble : les règles refusent un total qui ne bouge pas comme la part. Un envoi répété est donc refusé, pas recompté.
+- Les zikr créés avant les noms ont un total supérieur à la somme des participants : la liste affiche l'écart en « Sans nom ».
 - Toute modification de `database.rules.json` : ajouter le cas dans `tests/base.test.ts`, puis `firebase deploy --only database`.
 - TypeScript strict, jamais `any`. Textes en français, vouvoiement.

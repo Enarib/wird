@@ -29,4 +29,4 @@ Le cercle est à la fois le bouton et la progression : total commun au centre, a
 ## Interdits
 - Emoji, icônes décoratives, motifs, dégradés, ombres, cartes dans des cartes.
 - Une autre couleur que le vert, sauf le rouge des erreurs.
-- Classement des participants : ce n'est pas une compétition.
+- Classement des participants : ce n'est pas une compétition. La liste est alphabétique, soi-même en premier.

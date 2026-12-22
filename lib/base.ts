@@ -45,22 +45,40 @@ export async function lireZikr(id: string): Promise<Zikr | null> {
   return z && { id, nom: z.nom, objectif: z.objectif ?? null, total: z.total };
 }
 
-export async function lirePart(id: string, tel: string): Promise<number> {
-  return (await requete<number | null>(`parts/${id}/${tel}`)) ?? 0;
+/** Identité anonyme d'un téléphone pour un zikr : `pub` est visible, `cle` reste secrète. */
+export type Identite = { pub: string; cle: string };
+export type Participant = { pub: string; nom: string; n: number };
+
+/** Pose ou change le nom affiché. Rejouable sans risque. */
+export async function inscrire(id: string, { pub, cle }: Identite, nom: string): Promise<void> {
+  await requete("", "PATCH", {
+    [`cles/${id}/${pub}`]: cle,
+    [`participants/${id}/${pub}/nom`]: nom,
+    [`marques/${id}`]: { p: pub, c: cle, t: HEURE },
+  });
 }
 
-/** Fait passer la part du téléphone de `avant` à `apres`, et le total d'autant. Tout ou rien. */
+export async function lireParticipants(id: string): Promise<Participant[]> {
+  const tous = await requete<Record<string, { nom: string; n?: number }> | null>(`participants/${id}`);
+  return Object.entries(tous ?? {}).map(([pub, p]) => ({ pub, nom: p.nom, n: p.n ?? 0 }));
+}
+
+export async function lirePart(id: string, pub: string): Promise<number> {
+  return (await requete<number | null>(`participants/${id}/${pub}/n`)) ?? 0;
+}
+
+/** Fait passer la part de `avant` à `apres`, et le total d'autant. Tout ou rien. */
 export async function ecrirePart(
   id: string,
-  tel: string,
+  { pub, cle }: Identite,
   avant: number,
   apres: number,
   keepalive = false,
 ): Promise<void> {
   const corps = {
-    [`parts/${id}/${tel}`]: apres,
+    [`participants/${id}/${pub}/n`]: apres,
     [`zikrs/${id}/total`]: { ".sv": { increment: apres - avant } },
-    [`marques/${id}`]: tel,
+    [`marques/${id}`]: { p: pub, c: cle, t: HEURE },
   };
   await requete("", "PATCH", corps, keepalive);
 }

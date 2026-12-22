@@ -17,7 +17,7 @@ export function Feuille({ titre, ouverte, fermer, children }: Props) {
       aria-labelledby={id}
       onClose={fermer}
       onClick={(e) => e.target === e.currentTarget && fermer()}
-      className="mx-auto mt-auto mb-0 w-full max-w-lg rounded-t-3xl bg-blanc text-encre sm:mb-auto sm:rounded-3xl"
+      className="mx-auto mt-auto max-h-[85dvh] overflow-y-auto mb-0 w-full max-w-lg rounded-t-3xl bg-blanc text-encre sm:mb-auto sm:rounded-3xl"
     >
       <div className="p-6 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         <div className="mb-5 flex items-center justify-between gap-4">

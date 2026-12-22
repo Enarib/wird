@@ -1,4 +1,4 @@
-import { ecrirePart, lirePart, lireZikr, Refus } from "./base";
+import { ecrirePart, inscrire, lirePart, lireZikr, Refus } from "./base";
 import { lire, modifier } from "./local";
 import { AJOUT_MAX } from "./types";
 
@@ -11,17 +11,23 @@ export async function synchroniser(zikr: string, keepalive = false): Promise<voi
 }
 
 export async function envoyer(zikr: string, keepalive = false): Promise<void> {
-  const { tel, part, envoye } = lire(zikr);
+  const { pub, cle, nom, inscrit, part, envoye } = lire(zikr);
+  const moi = { pub, cle };
+  // On n'inscrit que ceux qui comptent, pas ceux qui regardent.
+  if (nom && nom !== inscrit && part !== 0) {
+    await inscrire(zikr, moi, nom);
+    modifier(zikr, { inscrit: nom });
+  }
   let acquis = envoye;
   while (acquis !== part) {
     const apres = Math.min(part, acquis + AJOUT_MAX);
     try {
-      await ecrirePart(zikr, tel, acquis, apres, keepalive);
+      await ecrirePart(zikr, moi, acquis, apres, keepalive);
       acquis = apres;
     } catch (e) {
       if (!(e instanceof Refus)) throw e;
       // Souvent un envoi déjà enregistré dont la réponse s'est perdue : Firebase fait foi.
-      const enregistre = await lirePart(zikr, tel);
+      const enregistre = await lirePart(zikr, pub);
       if (enregistre === acquis) throw e;
       acquis = enregistre;
     }

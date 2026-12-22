@@ -13,30 +13,54 @@
         "objectif": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000000 && newData.val() % 1 === 0" },
         "cree": { ".validate": "newData.val() === now" },
         "total": {
-          // Le total bouge exactement comme la part du téléphone désigné par « marques ».
-          ".write": "data.exists() && newData.isNumber() && newData.val() !== data.val() && newData.val() - data.val() === newData.parent().parent().parent().child('parts/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id).val()).val() - (root.child('parts/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id).val()).exists() ? root.child('parts/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id).val()).val() : 0)",
+          // Le total bouge exactement comme la part du participant désigné par « marques ».
+          ".write": "data.exists() && newData.isNumber() && newData.val() !== data.val() && newData.val() - data.val() === newData.parent().parent().parent().child('participants/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id + '/p').val() + '/n').val() - (root.child('participants/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id + '/p').val() + '/n').exists() ? root.child('participants/' + $id + '/' + newData.parent().parent().parent().child('marques/' + $id + '/p').val() + '/n').val() : 0)",
           ".validate": "newData.isNumber()"
         },
         "$autre": { ".validate": false }
       }
     },
 
-    // La part de chaque téléphone. Son identifiant au hasard sert de mot de passe : il n'est jamais listé.
-    "parts": {
+    // Qui a compté combien. Lisible par tous ceux qui ont le lien,
+    // modifiable seulement par le téléphone qui connaît la clé.
+    "participants": {
       "$id": {
-        "$tel": {
-          ".read": true,
-          ".write": "newData.isNumber() && newData.parent().parent().parent().child('marques/' + $id).val() === $tel && root.child('zikrs/' + $id + '/total').exists() && newData.val() !== (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 10000 && newData.parent().parent().parent().child('zikrs/' + $id + '/total').val() - root.child('zikrs/' + $id + '/total').val() === newData.val() - (data.exists() ? data.val() : 0)",
-          ".validate": "$tel.matches(/^[0-9a-f]{32}$/) && newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+        ".read": true,
+        "$pub": {
+          ".validate": "$pub.matches(/^[0-9a-f]{16}$/) && newData.hasChildren(['nom'])",
+          "nom": {
+            ".write": "newData.isString() && newData.parent().parent().parent().parent().child('marques/' + $id + '/t').val() === now && newData.parent().parent().parent().parent().child('marques/' + $id + '/p').val() === $pub && newData.parent().parent().parent().parent().child('marques/' + $id + '/c').val() === newData.parent().parent().parent().parent().child('cles/' + $id + '/' + $pub).val() && root.child('zikrs/' + $id).exists()",
+            ".validate": "newData.isString() && newData.val().length <= 40 && newData.val().matches(/[^ ]/)"
+          },
+          "n": {
+            ".write": "newData.isNumber() && newData.parent().parent().parent().parent().child('marques/' + $id + '/t').val() === now && newData.parent().parent().parent().parent().child('marques/' + $id + '/p').val() === $pub && newData.parent().parent().parent().parent().child('marques/' + $id + '/c').val() === newData.parent().parent().parent().parent().child('cles/' + $id + '/' + $pub).val() && root.child('zikrs/' + $id + '/total').exists() && newData.val() !== (data.exists() ? data.val() : 0) && newData.val() - (data.exists() ? data.val() : 0) <= 10000 && newData.parent().parent().parent().parent().child('zikrs/' + $id + '/total').val() - root.child('zikrs/' + $id + '/total').val() === newData.val() - (data.exists() ? data.val() : 0)",
+            ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() % 1 === 0"
+          },
+          "$autre": { ".validate": false }
         }
       }
     },
 
-    // Téléphone concerné par l'écriture en cours. Illisible, sinon il révélerait les identifiants.
+    // Clé secrète de chaque participant : posée une fois, jamais lisible.
+    "cles": {
+      "$id": {
+        "$pub": {
+          ".write": "newData.isString() && root.child('zikrs/' + $id).exists() && (!data.exists() || data.val() === newData.val())",
+          ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)"
+        }
+      }
+    },
+
+    // Preuve jointe à chaque écriture : p = participant, c = sa clé, t = l'instant présent,
+    // pour qu'une ancienne preuve restée ici ne serve à personne. Jamais lisible.
     "marques": {
       "$id": {
-        ".write": "newData.isString() && root.child('zikrs/' + $id).exists()",
-        ".validate": "newData.isString() && newData.val().matches(/^[0-9a-f]{32}$/)"
+        ".write": "newData.exists() && root.child('zikrs/' + $id).exists()",
+        ".validate": "newData.hasChildren(['p', 'c', 't'])",
+        "p": { ".validate": "newData.isString() && newData.val().length === 16" },
+        "c": { ".validate": "newData.isString() && newData.val().length === 32" },
+        "t": { ".validate": "newData.val() === now" },
+        "$autre": { ".validate": false }
       }
     }
   }

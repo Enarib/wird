@@ -6,7 +6,7 @@ export default defineConfig({
   timeout: 45_000,
   fullyParallel: true,
   workers: 3,
-  use: { baseURL: "http://localhost:3210", ...devices["Pixel 7"], channel: "chrome" },
+  use: { actionTimeout: 8_000, baseURL: "http://localhost:3210", ...devices["Pixel 7"], channel: "chrome" },
   webServer: [
     {
       command: "exec firebase emulators:start --only database --project demo-wird",
