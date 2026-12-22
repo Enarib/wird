@@ -28,7 +28,7 @@ test("50 téléphones en même temps : aucun ajout perdu", async () => {
 });
 
 test("compter, envoyer, annuler", async () => {
-  const id = await creer("Salatoul Fatiha", null);
+  const id = await creer("Salatul Fatihi", null);
   taper(id);
   taper(id);
   ajouterLot(id, 33);

@@ -62,6 +62,16 @@ test("réponse perdue : le paquet renvoyé n'est pas compté deux fois", async (
   await expect(total(page)).toHaveText("33");
 });
 
+test("on peut choisir Salatul Fatihi, sans objectif", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Salatul Fatihi" }).click();
+  await page.getByRole("button", { name: "Créer et partager" }).click();
+  await page.getByRole("button", { name: "Fermer" }).click();
+  await expect(page.getByRole("heading", { name: "Salatul Fatihi" })).toBeVisible();
+  await cercle(page).tap();
+  await expect(total(page)).toHaveText("1");
+});
+
 test("lien inconnu et formulaire vide", async ({ page }) => {
   expect((await page.goto("/z/000000000000"))?.status()).toBe(404);
   await page.goto("/");

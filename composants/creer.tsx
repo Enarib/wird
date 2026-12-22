@@ -5,7 +5,7 @@ import { creer as creerZikr } from "@/lib/base";
 import { nombre } from "@/lib/nombre";
 import { NOM_MAX, OBJECTIF_MAX } from "@/lib/types";
 
-const EXEMPLES = ["Astaghfirullah", "La ilaha illa Allah", "Salatoul Fatiha", "Alhamdoulillah"];
+const EXEMPLES = ["Astaghfirullah", "La ilaha illa Allah", "Salatul Fatihi", "Alhamdoulillah"];
 
 export function Creer() {
   const router = useRouter();
