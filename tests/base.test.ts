@@ -4,6 +4,7 @@ import { hexa } from "../lib/hasard";
 import { ajouterLot, annulerLot, choisirNom, lire, modifier, taper } from "../lib/local";
 import { avancement, cible } from "../lib/nombre";
 import { envoyer } from "../lib/synchro";
+import { MODELES, texteDe } from "../lib/zikrs";
 
 // Contre l'émulateur officiel, avec les vraies règles de database.rules.json.
 const brute = (chemin: string, method = "GET", corps?: unknown) =>
@@ -27,13 +28,13 @@ beforeEach(() => {
 });
 
 test("50 téléphones en même temps : aucun ajout perdu", async () => {
-  const id = await creer("Astaghfirullah", 1000);
+  const id = await creer({ nom: "Astaghfirullah", objectif: 1000 });
   await Promise.all(Array.from({ length: 50 }, async () => ecrirePart(id, await personne(id), 0, 33)));
-  expect(await lireZikr(id)).toEqual({ id, nom: "Astaghfirullah", objectif: 1000, total: 1650 });
+  expect(await lireZikr(id)).toMatchObject({ id, nom: "Astaghfirullah", objectif: 1000, total: 1650 });
 });
 
 test("compter, envoyer, annuler", async () => {
-  const id = await creer("Salatul Fatihi", null);
+  const id = await creer({ nom: "Salatul Fatihi" });
   choisirNom(id, "Modou Fall");
   taper(id);
   taper(id);
@@ -49,7 +50,7 @@ test("compter, envoyer, annuler", async () => {
 });
 
 test("réponse perdue : le même envoi n'est compté qu'une fois", async () => {
-  const id = await creer("Astaghfirullah", null);
+  const id = await creer({ nom: "Astaghfirullah" });
   choisirNom(id, "Awa Diop");
   ajouterLot(id, 100);
   await inscrire(id, lire(id), "Awa Diop");
@@ -61,15 +62,31 @@ test("réponse perdue : le même envoi n'est compté qu'une fois", async () => {
 });
 
 test("un gros retard part en plusieurs fois", async () => {
-  const id = await creer("Astaghfirullah", null);
+  const id = await creer({ nom: "Astaghfirullah" });
   choisirNom(id, "Awa Diop");
   modifier(id, { part: 25_000 });
   await envoyer(id);
   expect(await total(id)).toBe(25_000);
 });
 
+test("chaque modèle s'enregistre avec son texte, et un zikr libre avec le sien", async () => {
+  for (const m of MODELES) {
+    const { arabe, phonetique, francais } = m;
+    expect(await lireZikr(await creer(m))).toMatchObject({ nom: m.nom, arabe, phonetique, francais });
+  }
+  const libre = await lireZikr(await creer({ nom: "Hasbounallah", arabe: "حسبنا الله", francais: "" }));
+  expect(libre).toMatchObject({ arabe: "حسبنا الله", francais: null });
+  await expect(creer({ nom: "X", arabe: "x".repeat(1001) })).rejects.toThrow(Refus);
+});
+
+test("un zikr créé avant les textes reprend celui du modèle du même nom", () => {
+  const vide = { arabe: null, phonetique: null, francais: null };
+  expect(texteDe({ nom: "Astaghfirullah", ...vide })?.francais).toBe("Je demande pardon à Allah.");
+  expect(texteDe({ nom: "Autre", ...vide })).toBeNull();
+});
+
 test("les règles refusent la triche", async () => {
-  const id = await creer("Astaghfirullah", 1000);
+  const id = await creer({ nom: "Astaghfirullah", objectif: 1000 });
   const [awa, modou] = [await personne(id), await personne(id, "Modou Fall")];
   await ecrirePart(id, awa, 0, 10);
   const inc = (n: number) => ({ ".sv": { increment: n } });
@@ -84,6 +101,7 @@ test("les règles refusent la triche", async () => {
     [T, "PUT", 0], // total seul
     [T, "PUT", 999],
     [`zikrs/${id}/nom`, "PUT", "Autre"],
+    [`zikrs/${id}/arabe`, "PUT", "Autre texte"],
     [`zikrs/${id}`, "DELETE", undefined],
     [`${A}/n`, "PUT", 500], // part seule
     [A, "DELETE", undefined],
@@ -113,15 +131,15 @@ test("les règles refusent la triche", async () => {
   await expect(personne(hexa(6))).rejects.toThrow(Refus);
   await expect(personne(id, "  ")).rejects.toThrow(Refus);
   await expect(personne(id, "x".repeat(41))).rejects.toThrow(Refus);
-  await expect(creer("   ", null)).rejects.toThrow(Refus);
-  await expect(creer("x".repeat(81), null)).rejects.toThrow(Refus);
+  await expect(creer({ nom: "   " })).rejects.toThrow(Refus);
+  await expect(creer({ nom: "x".repeat(81) })).rejects.toThrow(Refus);
   expect(await lireZikr(id)).toMatchObject({ nom: "Astaghfirullah", total: 10 });
   expect(await lirePart(id, awa.pub)).toBe(10);
   expect((await lireParticipants(id)).map((p) => p.nom).sort()).toEqual(["Awa Diop", "Modou Fall"]);
 });
 
 test("ni les zikr ni les clés ne sont lisibles en liste", async () => {
-  const id = await creer("Astaghfirullah", null);
+  const id = await creer({ nom: "Astaghfirullah" });
   const { pub } = await personne(id);
   for (const c of ["", "zikrs", "participants", "cles", `cles/${id}`, `cles/${id}/${pub}`, `marques/${id}`]) {
     expect(await brute(c), c).toBe(401);

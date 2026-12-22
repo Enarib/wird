@@ -1,4 +1,4 @@
-import { ecrirePart, inscrire, lirePart, lireZikr, Refus } from "./base";
+import { ecrirePart, inscrire, lirePart, lireTotal, Refus } from "./base";
 import { lire, modifier } from "./local";
 import { AJOUT_MAX } from "./types";
 
@@ -32,9 +32,9 @@ export async function envoyer(zikr: string, keepalive = false): Promise<void> {
       acquis = enregistre;
     }
   }
-  const z = await lireZikr(zikr);
+  const total = await lireTotal(zikr);
   // Part enregistrée et total changent d'un coup : l'affichage ne saute pas.
-  if (z && (z.total !== lire(zikr).total || acquis !== envoye)) {
-    modifier(zikr, { envoye: acquis, total: z.total });
+  if (total !== null && (total !== lire(zikr).total || acquis !== envoye)) {
+    modifier(zikr, { envoye: acquis, total });
   }
 }

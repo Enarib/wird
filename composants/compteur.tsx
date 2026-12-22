@@ -1,16 +1,20 @@
 "use client";
-import Link from "next/link";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { ajouterLot, annulerLot, brut, choisirNom, decoder, lire, nomHabituel, taper } from "@/lib/local";
 import { cible, nombre } from "@/lib/nombre";
 import { noterRecent } from "@/lib/recents";
 import { synchroniser } from "@/lib/synchro";
 import { AJOUT_MAX, type Zikr } from "@/lib/types";
+import { texteDe } from "@/lib/zikrs";
 import { Cercle } from "./cercle";
 import { Feuille } from "./feuille";
 import { Partage } from "./partage";
 import { Participants } from "./participants";
+import { Retour } from "./retour";
+import { TexteZikr } from "./texte-zikr";
 import { VotreNom } from "./votre-nom";
+
+type Panneau = "partage" | "nombre" | "nom" | "qui" | "texte";
 
 const RYTHME = 3_000;
 // Après 20 tours sans changement, on ralentit pour ménager le quota gratuit de Firebase.
@@ -30,7 +34,7 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
   const memoire = useSyncExternalStore(ecouter, () => brut(id), () => null);
   const local = useMemo(() => decoder(memoire), [memoire]);
   const [coupe, setCoupe] = useState(false);
-  const [feuille, setFeuille] = useState<"partage" | "nombre" | "nom" | "qui" | null>(nouveau ? "partage" : null);
+  const [feuille, setFeuille] = useState<Panneau | null>(nouveau ? "partage" : null);
   const champ = useRef<HTMLInputElement>(null);
 
   const attente = local.part - local.envoye;
@@ -39,11 +43,11 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
   const atteint = objectif !== null && total >= objectif;
 
   useEffect(() => {
-    noterRecent({ id, nom });
+    noterRecent({ id, nom, objectif });
     const connu = nomHabituel();
     if (connu && !lire(id).nom) choisirNom(id, connu);
     if (nouveau) history.replaceState(null, "", `/z/${id}`);
-  }, [id, nom, nouveau]);
+  }, [id, nom, objectif, nouveau]);
 
   useEffect(() => {
     let minuteur: ReturnType<typeof setTimeout>;
@@ -84,6 +88,12 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
     navigator.vibrate?.(12);
   }, [id]);
 
+  // Un panneau qui se ferme ne doit pas fermer celui qui vient de le remplacer.
+  const fermer = (p: Panneau) => () => setFeuille((f) => (f === p ? null : f));
+  const texte = texteDe(zikr);
+  // Un texte court tient sous le titre, un long s'ouvre en grand.
+  const court = texte?.arabe && texte.arabe.length <= 40;
+
   // Sans nom, tous les boutons qui comptent mènent d'abord à la question du nom.
   const avecNom = (suite: () => void) => () => (local.nom ? suite() : setFeuille("nom"));
 
@@ -95,16 +105,24 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
   return (
     <main className="mx-auto flex min-h-dvh max-w-lg flex-col px-5 pb-[max(1rem,env(safe-area-inset-bottom))]">
       <header className="flex items-center justify-between pt-3">
-        <Link href="/" className="grid min-h-12 place-items-center text-lg font-extrabold text-vert">
-          Wird
-        </Link>
+        <Retour />
         <button type="button" onClick={() => setFeuille("partage")} className="min-h-11 rounded-full bg-vert px-5 font-bold text-blanc">
           Partager
         </button>
       </header>
 
-      <div className="flex flex-1 flex-col items-center justify-center gap-3 py-3 text-center">
+      <div className="flex flex-1 flex-col items-center justify-center gap-2 py-2 text-center">
         <h1 dir="auto" className="max-w-full text-3xl leading-tight font-extrabold text-balance break-words">{nom}</h1>
+        {texte && (
+          <button
+            type="button"
+            onClick={() => setFeuille("texte")}
+            aria-label={`Lire le texte de ${nom}`}
+            className={`min-h-11 max-w-full rounded-full px-5 font-bold ${court ? "" : "bg-menthe"}`}
+          >
+            {court ? <span lang="ar" dir="rtl" className="font-arabe text-2xl leading-loose font-normal">{texte.arabe}</span> : "Lire le texte"}
+          </button>
+        )}
         <Cercle
           nom={nom}
           total={total}
@@ -113,23 +131,23 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
           compter={compter}
           avant={local.nom ? undefined : () => setFeuille("nom")}
         />
-        <div>
+        <div className="flex max-w-full flex-wrap items-center justify-center gap-x-6">
           {local.nom ? (
             <button type="button" onClick={() => setFeuille("nom")} className="min-h-11 max-w-full text-lg font-bold break-words">
               {local.nom} : {nombre(local.part)}
             </button>
           ) : (
-            <p className="text-lg font-bold">Touchez le cercle pour compter</p>
+            <p className="w-full text-lg font-bold">Touchez le cercle pour compter</p>
           )}
           <button
             type="button"
             onClick={() => setFeuille("qui")}
-            className="mx-auto block min-h-11 font-semibold text-vert underline underline-offset-4"
+            className="min-h-11 font-semibold text-vert underline underline-offset-4"
           >
             Voir qui a compté
           </button>
           {atteint && (
-            <p className="mt-1 font-semibold text-vert">Objectif atteint, alhamdoulillah. Vous pouvez continuer.</p>
+            <p className="w-full font-semibold text-vert">Objectif atteint, alhamdoulillah. Vous pouvez continuer.</p>
           )}
         </div>
       </div>
@@ -160,10 +178,25 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
         </div>
       </section>
 
-      <Feuille titre="Partager ce zikr" ouverte={feuille === "partage"} fermer={() => setFeuille(null)}>
+      <Feuille titre="Partager ce zikr" ouverte={feuille === "partage"} fermer={fermer("partage")}>
         <Partage zikr={zikr} />
       </Feuille>
-      <Feuille titre="Votre nom" ouverte={feuille === "nom"} fermer={() => setFeuille(null)}>
+      {texte && (
+        <Feuille titre={nom} ouverte={feuille === "texte"} fermer={fermer("texte")}>
+          <TexteZikr {...texte} />
+          <div className="sticky bottom-0 -mx-6 mt-6 bg-blanc px-6 pt-3 pb-1">
+            <button
+              type="button"
+              onClick={avecNom(compter)}
+              className="flex min-h-16 w-full touch-manipulation items-center justify-between gap-4 rounded-full bg-vert px-7 text-lg font-bold text-blanc transition-transform duration-100 select-none active:scale-[0.98] motion-reduce:active:scale-100"
+            >
+              <span>Compter 1</span>
+              <span className="text-2xl font-extrabold tabular-nums">{nombre(total)}</span>
+            </button>
+          </div>
+        </Feuille>
+      )}
+      <Feuille titre="Votre nom" ouverte={feuille === "nom"} fermer={fermer("nom")}>
         <VotreNom
           key={local.nom}
           actuel={local.nom}
@@ -173,10 +206,10 @@ export function Compteur({ zikr, nouveau }: { zikr: Zikr; nouveau: boolean }) {
           }}
         />
       </Feuille>
-      <Feuille titre="Qui a compté" ouverte={feuille === "qui"} fermer={() => setFeuille(null)}>
+      <Feuille titre="Qui a compté" ouverte={feuille === "qui"} fermer={fermer("qui")}>
         {feuille === "qui" && <Participants zikr={id} total={total} moi={local} />}
       </Feuille>
-      <Feuille titre="Ajouter un nombre" ouverte={feuille === "nombre"} fermer={() => setFeuille(null)}>
+      <Feuille titre="Ajouter un nombre" ouverte={feuille === "nombre"} fermer={fermer("nombre")}>
         <form
           onSubmit={(e) => {
             e.preventDefault();

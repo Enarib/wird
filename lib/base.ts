@@ -1,5 +1,6 @@
 import { hexa } from "./hasard";
 import type { Zikr } from "./types";
+import type { Texte } from "./zikrs";
 
 // Realtime Database par son API REST : pas de SDK à télécharger sur les téléphones,
 // et ces requêtes ne comptent pas dans les 100 connexions simultanées du plan gratuit.
@@ -33,17 +34,36 @@ async function requete<T>(
   return (rep.status === 204 ? null : await rep.json()) as T;
 }
 
-export async function creer(nom: string, objectif: number | null): Promise<string> {
+type Nouveau = Partial<Texte> & { nom: string; objectif?: number | null };
+
+export async function creer({ nom, objectif = null, arabe, phonetique, francais }: Nouveau): Promise<string> {
   const id = hexa(6);
-  await requete(`zikrs/${id}`, "PUT", { nom, objectif, total: 0, cree: HEURE });
+  // Firebase ignore les champs nuls.
+  const texte = { arabe: arabe || null, phonetique: phonetique || null, francais: francais || null };
+  await requete(`zikrs/${id}`, "PUT", { nom, objectif, ...texte, total: 0, cree: HEURE });
   return id;
 }
 
+const ID = /^[0-9a-f]{12}$/;
+
 export async function lireZikr(id: string): Promise<Zikr | null> {
-  if (!/^[0-9a-f]{12}$/.test(id)) return null;
-  const z = await requete<{ nom: string; objectif?: number; total: number } | null>(`zikrs/${id}`);
-  return z && { id, nom: z.nom, objectif: z.objectif ?? null, total: z.total };
+  if (!ID.test(id)) return null;
+  const z = await requete<(Partial<Zikr> & { nom: string; total: number }) | null>(`zikrs/${id}`);
+  return (
+    z && {
+      id,
+      nom: z.nom,
+      total: z.total,
+      objectif: z.objectif ?? null,
+      arabe: z.arabe ?? null,
+      phonetique: z.phonetique ?? null,
+      francais: z.francais ?? null,
+    }
+  );
 }
+
+/** Le total seul : relu toutes les 3 s, il ne doit pas retélécharger le texte. */
+export const lireTotal = (id: string) => requete<number | null>(`zikrs/${id}/total`);
 
 /** Identité anonyme d'un téléphone pour un zikr : `pub` est visible, `cle` reste secrète. */
 export type Identite = { pub: string; cle: string };

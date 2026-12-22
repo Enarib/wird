@@ -1,8 +1,12 @@
 import type { Metadata, Viewport } from "next";
-import { Manrope } from "next/font/google";
+import { Amiri, Manrope } from "next/font/google";
+import { HorsLigne } from "@/composants/hors-ligne";
 import "./globals.css";
 
 const manrope = Manrope({ variable: "--font-manrope", subsets: ["latin"] });
+
+// Chargée seulement quand un texte arabe s'affiche.
+const amiri = Amiri({ variable: "--font-amiri", weight: "400", subsets: ["arabic"], preload: false });
 
 const description = "Créez un zikr, partagez le lien et comptez ensemble. Sans compte.";
 
@@ -14,16 +18,20 @@ export const metadata: Metadata = {
   ),
   title: "Wird, le zikr à plusieurs",
   description,
+  appleWebApp: { capable: true, title: "Wird", statusBarStyle: "default" },
   openGraph: { siteName: "Wird", locale: "fr_SN", type: "website" },
   twitter: { card: "summary_large_image" },
 };
 
-export const viewport: Viewport = { themeColor: "#ffffff" };
+export const viewport: Viewport = { themeColor: "#ffffff", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="fr" className={`${manrope.variable} antialiased`}>
-      <body>{children}</body>
+    <html lang="fr" className={`${manrope.variable} ${amiri.variable} antialiased`}>
+      <body>
+        {children}
+        <HorsLigne />
+      </body>
     </html>
   );
 }

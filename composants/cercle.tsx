@@ -1,7 +1,5 @@
 import { avancement, nombre } from "@/lib/nombre";
-
-const RAYON = 47;
-const TOUR = 2 * Math.PI * RAYON;
+import { Anneau } from "./anneau";
 
 type Props = { nom: string; total: number; but: number; legende: string; compter: () => void; avant?: () => void };
 
@@ -12,7 +10,6 @@ type Props = { nom: string; total: number; but: number; legende: string; compter
  */
 export function Cercle({ nom, total, but, legende, compter, avant }: Props) {
   const chiffres = nombre(total);
-  const part = avancement(total, but);
   return (
     <button
       type="button"
@@ -20,18 +17,9 @@ export function Cercle({ nom, total, but, legende, compter, avant }: Props) {
       onPointerDown={(e) => !avant && e.button === 0 && compter()}
       onClick={(e) => (avant ? avant() : e.detail === 0 && compter())}
       onContextMenu={(e) => e.preventDefault()}
-      className="@container relative aspect-square w-[min(100%,43dvh)] min-w-60 touch-manipulation rounded-full bg-pale transition-transform duration-100 select-none active:scale-[0.97] active:bg-menthe motion-reduce:transition-none motion-reduce:active:scale-100"
+      className="@container relative aspect-square w-[min(100%,39dvh)] min-w-52 touch-manipulation rounded-full bg-pale transition-transform duration-100 select-none active:scale-[0.97] active:bg-menthe motion-reduce:transition-none motion-reduce:active:scale-100"
     >
-      <svg viewBox="0 0 100 100" aria-hidden className="absolute inset-0 size-full -rotate-90">
-        <circle cx="50" cy="50" r={RAYON} fill="none" strokeWidth="6" className="stroke-menthe" />
-        {part > 0 && (
-          <circle
-            cx="50" cy="50" r={RAYON} fill="none" strokeWidth="6" strokeLinecap="round"
-            strokeDasharray={`${part * TOUR} ${TOUR}`}
-            className="stroke-vert transition-[stroke-dasharray] duration-300 motion-reduce:transition-none"
-          />
-        )}
-      </svg>
+      <Anneau part={avancement(total, but)} />
       <span className="absolute inset-0 flex flex-col items-center justify-center">
         <span
           data-testid="total"

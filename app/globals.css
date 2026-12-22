@@ -12,6 +12,7 @@
   --color-bord: #6f9a85;
   --color-alerte: #b3261e;
   --font-sans: var(--font-manrope), sans-serif;
+  --font-arabe: var(--font-amiri), "Geeza Pro", "Noto Naskh Arabic", serif;
 }
 
 html {
@@ -19,6 +20,8 @@ html {
   color: var(--color-encre);
   color-scheme: light;
   -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior-y: none;
 }
 
 :focus-visible {

@@ -11,6 +11,9 @@
         ".validate": "$id.matches(/^[0-9a-f]{12}$/) && newData.hasChildren(['nom', 'total', 'cree'])",
         "nom": { ".validate": "newData.isString() && newData.val().length <= 80 && newData.val().matches(/[^ ]/)" },
         "objectif": { ".validate": "newData.isNumber() && newData.val() >= 1 && newData.val() <= 100000000 && newData.val() % 1 === 0" },
+        "arabe": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "phonetique": { ".validate": "newData.isString() && newData.val().length <= 1000" },
+        "francais": { ".validate": "newData.isString() && newData.val().length <= 1000" },
         "cree": { ".validate": "newData.val() === now" },
         "total": {
           // Le total bouge exactement comme la part du participant désigné par « marques ».
